@@ -4,26 +4,7 @@
 ; 0300: A9 41 20 E9 7F 4C 00 7F, testprogram som laddar A till Acc och anropar ECHO på $7FE9
 
 ; CPU
-.setcpu "6502"
-.debuginfo
-
-.segment "BIOS"
-
-CHRIN:
-                LDA byte_in     ; Check if a byte is ready.
-                BEQ @no_keypressed ; No, return with A=0.
-                PHA             ; Save character
-                LDA #$00        ; Clear byte_in flag
-                STA byte_in
-                PLA             ; Restore character
-                JSR CHROUT      ; Echo to terminal (CHROUT preserves A)
-                SEC
-                RTS
-@no_keypressed: 
-                CLC
-                RTS
-
-.segment "WOZMON"
+*=$7F00
 ; Page 0 Variables
 XAML            = $24           ;  Last "opened" location Low
 XAMH            = $25           ;  Last "opened" location High
@@ -189,20 +170,18 @@ PRHEX:          AND #$0F        ; Mask LSD for hex print.
                 CMP #$3A        ; Digit?
                 BCC ECHO        ; Yes, output it.
                 ADC #$06        ; Add offset for letter.
-
-CHROUT:
 ECHO:           
                 PHA             ; Save A for echo wait.
                 STA byte_out    ; Output character.
                 LDA #$01        ; Tell there is a byte to send.
                 STA status      ; Signal Pi that a byte is ready.
-@wait_echo:     LDA status      ; Check if output is ready.
-                BNE @wait_echo
+wait_echo:      LDA status      ; Check if output is ready.
+                BNE wait_echo
                 PLA             ; Restore A.
                 RTS             ; Return.
 
 ; Interrupt Vectors
-.segment "RESETVEC"
+*=$7FFA
 		.word RESET 	; nmi
 		.word RESET	    ; reset
 		.word RESET 	; irq
