@@ -91,3 +91,34 @@ ingång och den samplade byten skrivs till minnesarrayen.
   initialisering. Skrivningar under körning ändrar den RAM-array som finns i
   Pico:s minne.
 
+## VS Code-taskar
+
+Projektets VS Code-taskar finns i `.vscode/tasks.json` och körs via
+**Terminal → Run Task**. Pico-tillägget för VS Code används för att välja
+målchip och den `.uf2`-fil som ska laddas eller flashas.
+
+| Task | Funktion |
+|---|---|
+| `Configure CMake` | Konfigurerar projektet i `build/` med CMake och Ninja i Release-läge. |
+| `Compile Project` | Kompilerar projektet med Ninja från `build/`. |
+| `Run Project` | Laddar och startar den valda `.uf2`-filen med `picotool`. |
+| `Flash` | Flashar den valda `.uf2`-filen med OpenOCD, verifierar och återställer Pico:n. |
+| `Clean Build` | Tar bort katalogen `build/`. |
+| `Compile sram.asm` | Assemblerar `sram.asm` med 64tass till `sram.bin`. |
+| `Compile wozmon.asm` | Assemblerar `wozmon.asm` med 64tass till `sram.bin` och skapar `c:/tmp/wozmon.lst`. |
+| `Compile and Link wozmon.asm using cc65 toolchain` | Assemblerar med ca65 och länkar med ld65 enligt `bios.cfg` till `sram.bin`. |
+| `Rescue Reset` | Stoppar RP2350 via OpenOCD med rescue-konfigurationen. |
+| `RISC-V Reset (RP2350)` | Växlar till RP2350:s RISC-V-kärna, stoppar den och visar arkitekturstatus. |
+
+### Förutsättningar för taskarna
+
+- Pico SDK:s Ninja finns i `.pico-sdk/ninja/v1.12.1/`.
+- Pico SDK:s `picotool` finns i `.pico-sdk/picotool/2.2.0-a4/`.
+- Pico SDK:s OpenOCD finns i `.pico-sdk/openocd/0.12.0+dev/`.
+- 64tass finns som `c:/tmp/64tass.exe`.
+- cc65-verktygen finns som `c:/tmp/ca65.exe` och `c:/tmp/ld65.exe`.
+
+En vanlig byggsekvens är `Configure CMake`, `Compile Project` och därefter
+`Flash` eller `Run Project`. SRAM-innehållet kan byggas separat med någon av
+assembler-taskarna innan Pico-projektet kompileras.
+
