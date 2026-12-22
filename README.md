@@ -71,6 +71,41 @@ Vid en **läsning** hämtar Pico:n byten ur minnesarrayen, driver GPIO 0–7 och
 släpper databussen när PHI2 blir låg. Vid en **skrivning** hålls databussen som
 ingång och den samplade byten skrivs till minnesarrayen.
 
+## Seriell terminal från `core1.c`
+
+`core1.c` körs på Pico:ns andra kärna och sköter en halvduplex seriell terminal
+på GPIO 26. Signalen är UART-liknande med 8 databitar, en startbit och en
+stoppbit, utan paritetsbit, vid **200 kbaud**. Anslut terminalens signal till
+GPIO 26 och dela jord med Pico:n. Terminalprogrammet ska använda 200000 baud,
+8 databitar, ingen paritet och en stoppbit (`8N1`).
+
+Den externa 6502-processorn kommunicerar med `core1.c` genom tre reserverade
+bytes i SRAM:
+
+| Adress | Namn i 6502-koden | Funktion |
+|---:|---|---|
+| `$0280` | `byte_out` | Tecknet som ska skickas från 6502 till terminalen. |
+| `$0281` | `status` | Sätt till `1` när `$0280` innehåller ett nytt tecken. `core1.c` nollställer byte efter sändning. |
+| `$0282` | `byte_in` | Senaste tecknet som tagits emot från terminalen. Värdet `0` betyder att inget nytt tecken finns. |
+
+Arbetsflödet för utskrift är därför:
+
+1. 6502 skriver tecknet till `$0280`.
+2. 6502 skriver `1` till `$0281`.
+3. `core1.c` upptäcker statusbyten, växlar GPIO 26 till sändningsläge och
+   skickar tecknet.
+4. När hela tecknet har skickats skriver `core1.c` `0` till `$0281`, vilket
+   signalerar att nästa tecken kan skickas.
+
+När `$0281` inte är `1` lyssnar `core1.c` i stället efter indata från
+terminalen. Ett mottaget tecken skrivs till `$0282` och kan därefter läsas av
+6502-koden. Eftersom samma GPIO används i båda riktningarna stängs PIO:ns
+mottagningsmaskin av under sändning och sändningsmaskinen av under mottagning.
+
+Vid uppstart rensas terminalskärmen och markören placeras längst upp. Kommandot
+`Ctrl-A` (teckenkod `1`) begär en Pico-reset; övriga mottagna tecken placeras i
+`$0282`.
+
 ## Viktigt vid inkoppling
 
 - RP2350:s GPIO är **5 V-toleranta**. Nivåomvandlare behövs därför inte när
