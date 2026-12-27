@@ -141,7 +141,6 @@ målchip och den `.uf2`-fil som ska laddas eller flashas.
 | `Clean Build` | Tar bort katalogen `build/`. |
 | `Compile sram.asm` | Assemblerar `sram.asm` med 64tass till `sram.bin`. |
 | `Compile wozmon.asm` | Assemblerar `wozmon.asm` med 64tass till `sram.bin` och skapar `c:/tmp/wozmon.lst`. |
-| `Compile and Link wozmon.asm using cc65 toolchain` | Assemblerar med ca65 och länkar med ld65 enligt `bios.cfg` till `sram.bin`. |
 | `Rescue Reset` | Stoppar RP2350 via OpenOCD med rescue-konfigurationen. |
 | `RISC-V Reset (RP2350)` | Växlar till RP2350:s RISC-V-kärna, stoppar den och visar arkitekturstatus. |
 

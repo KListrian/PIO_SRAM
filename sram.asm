@@ -1,3 +1,5 @@
+; Test av 6502 assembler. 
+ 
 ; --- Hardware Register Definitions ---
 byte_out = $1C00
 status   = $1C01        ;status_out: 0 = ready, 1 = busy
