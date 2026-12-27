@@ -10,8 +10,8 @@
 #define SERIAL_PIN 26
 #define SERIAL_BAUD 200000
 
-#define C64_SCREEN_ADDR 0x0400
-#define C64_SCREEN_SIZE 1000
+//#define C64_SCREEN_ADDR 0x0400
+//#define C64_SCREEN_SIZE 1000
 
 static PIO serial_pio;
 static uint serial_sm;
