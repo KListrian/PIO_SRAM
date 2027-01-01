@@ -53,14 +53,17 @@ Numren `GPIO` nedan är Pico:s GPIO-nummer. `Fysiskt ben` är numret på det
 ## Bussens funktion
 
 ```text
-Extern CPU                       Raspberry Pi Pico
------------                     ------------------
-D0..D7       <--------------->  GPIO 0..7
+6502                            Raspberry Pi Pico                     Avr 32u4
+-----------                     ------------------                    ----------------
+D0..D7       <-------------->   GPIO 0..7
 A0..A14      --------------->   GPIO 8..22
 R/W          --------------->   GPIO 27
-PHI2/CLK     --------------->   GPIO 28
-SERIAL       <--------------->  GPIO 26 (valfritt)
-GND          ----------------   GND
+PHI2/CLK     <---------------   GPIO 28             <---------------  Clock genereator
+SERIAL                          GPIO 26             <-------------->  Serial RX and TX
+RESET        <------------------------------------------------------  Reset
+IRQ          <------------------------------------------------------  IRQ
+NMI          <------------------------------------------------------  NMI
+GND          ----------------   GND                 ----------------  GND
 ```
 
 Adressbussen ger 15 bitar och adresserar därför `0x0000–0x7FFF` (32 KiB).
